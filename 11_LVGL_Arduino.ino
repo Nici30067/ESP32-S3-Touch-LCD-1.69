@@ -199,7 +199,7 @@ void setup() {
   CST816T->IIC_Write_Device_State(CST816T->Arduino_IIC_Touch::Device::TOUCH_DEVICE_INTERRUPT_MODE,
                                   CST816T->Arduino_IIC_Touch::Device_Mode::TOUCH_DEVICE_INTERRUPT_PERIODIC);
   //###############################
-  USBSerial.println("device state successfull");
+  USBSerial.println("device state is successfull");
 
   //energie keys:
   pinMode(inputPin, INPUT);
