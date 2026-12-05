@@ -84,8 +84,7 @@ void refresh_qmi_readings_if_active_mpu() {
 //     }
 //   }
 // }
-
-void qmi_on_click_start() {
+static void qmi_on_click_start(void* usr_data) {
 #ifdef CALIBRATE_ENABLE
   // Calibrate the MPU6050
   Serial.println("MPU6050 calibrating enabled");
@@ -111,11 +110,8 @@ void qmi_on_click_start() {
         sum_gz += gyr.z;
       }
     }
-
-
     delay(10);
   }
-
   // calculating gyro offsets
   ax_offset = sum_ax / CALIBRATE_NUM_READINGS;
   ay_offset = sum_ay / CALIBRATE_NUM_READINGS;
@@ -125,7 +121,6 @@ void qmi_on_click_start() {
   gz_offset = sum_gz / CALIBRATE_NUM_READINGS;
 
   Serial.println("MPU6050 Calibration completed.");
-
   Serial.println("MPU6050 Calibration offsets:");
   Serial.println(
     "MPU6050 dax: " + String(ax_offset) + " day: " + String(ay_offset) + " daz: " + String(az_offset) + " dgx: " + String(gx_offset) + " dgy: " + String(gy_offset) + " dgz: " + String(gz_offset));

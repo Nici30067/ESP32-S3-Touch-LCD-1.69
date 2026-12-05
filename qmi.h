@@ -31,6 +31,6 @@ extern lv_obj_t *label_temperature;
 
 void refresh_qmi_readings_if_active_mpu();
 void qmi_on_refresh();
-void qmi_on_click_start();
+static void qmi_on_click_start();
 void qmi_setup();
 #endif

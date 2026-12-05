@@ -108,6 +108,9 @@ void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data) {  //
             \______/    |__/  |__/  |__/|__/  |__/   |__/   
 */
 /*
+                    den power button so konfugurieren sodass ein langer Klick da drauf ein menü öffnet und ein kurzer die Uhr ausschaltet
+
+
                   Ziel: Smartwacht bauen!
                   TILE ANIMATION CALLBACK
                 -refresh für qmi rein in callback
@@ -217,6 +220,8 @@ void setup() {
   gfx->fillScreen(WHITE);
 
   USBSerial.println("lv init successfull");
+  USBSerial.println(sizeof(lv_color_t));
+  USBSerial.println(sizeof(lv_color_t));
   lv_color_t *buf1 = (lv_color_t *)heap_caps_malloc(LCD_WIDTH * LCD_HEIGHT / 4 * sizeof(lv_color_t), MALLOC_CAP_DMA);
   lv_color_t *buf2 = (lv_color_t *)heap_caps_malloc(LCD_WIDTH * LCD_HEIGHT / 4 * sizeof(lv_color_t), MALLOC_CAP_DMA);
 
@@ -275,12 +280,20 @@ void loop() {
   check_lcd_bl_timeout_timer();  //ueberprueft u.a. beruehrung
   check_if_power_button_is_pressed_once();
   refresh_qmi_readings_if_active_mpu();
+  chain(NULL);
+  //lv_async_call(chain, NULL);
 }
 /*
  if(lv_disp_get_inactive_time(NULL) > 7000) {
       USBSerial.println("jetzt");
 sys_delay_ms(1000);
     }*/
+  static void chain(void* user_data){
+    
+    for(int i = 0; i < 1000; i++){
+        USBSerial.println("now I am printing");
+    }
+  }
 
 void every_ten_seconds() {
   every_ten_sec_counter++;

@@ -400,7 +400,7 @@ void load_ui() {
   lv_obj_set_style_bg_opa(tile6_2, LV_OPA_100, 0);
   static lv_style_t style_roller;
   lv_style_init(&style_roller);
-  lv_style_set_bg_color(&style_roller, lv_color_make(0, 0, 0));   //lv_color_black()
+  lv_style_set_bg_color(&style_roller, lv_color_make(0, 0, 0));  //lv_color_black()
   lv_style_set_text_color(&style_roller, lv_color_white());
   lv_style_set_border_width(&style_roller, 0);
   lv_style_set_pad_all(&style_roller, 0);
@@ -584,11 +584,18 @@ void event_handler_display_timer_off_3(lv_event_t *e) {
   lv_obj_remove_style(button_display_off_after_one_min, &clicked_btn_style, 0);
   lv_obj_remove_style(button_display_off_after_five_min, &clicked_btn_style, 0);
 }
+/*static void chain(void* user_data) {
+  for(int i = 0; i < 3; i++){
+    int a = 3;
+  }
+}*/
 
 void event_handler_start_mpu_6050_button(lv_event_t *e) {
   if (strcmp(lv_label_get_text(label_start_mpu_6050_button), "Start MPU") == 0) {
     lv_label_set_text(label_start_mpu_6050_button, "Button pressed");
-    qmi_on_click_start();
+    //lv_async_call(chain, NULL);
+    //lv_async_call(qmi_on_click_start, NULL);
+    //qmi_on_click_start();
     qmi_reading_active = true;
     lv_label_set_text(label_start_mpu_6050_button, "Stop MPU");
 
@@ -619,7 +626,6 @@ void event_handler_turnoff_button(lv_event_t *e) {
   // // esp_sleep_pd_config(ESP_PD_DOMAIN_RTC_FAST_MEM, ESP_PD_OPTION_ON);
   // esp_sleep_enable_timer_wakeup(20000000);
   esp_deep_sleep_start();
-
 }
 
 //}
