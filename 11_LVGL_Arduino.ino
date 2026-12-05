@@ -205,8 +205,8 @@ void setup() {
   pinMode(inputPin, INPUT);
   pinMode(outputPin, OUTPUT);
   digitalWrite(outputPin, HIGH);  // Initialize output pin to HIGH --->>> pin 41
-    //pinMode(BL_PIN, OUTPUT);  // sets the pin as output->>>>pin for pwm backlight
-    pinMode(BUZZER, OUTPUT);
+  //pinMode(BL_PIN, OUTPUT);  // sets the pin as output->>>>pin for pwm backlight
+  pinMode(BUZZER, OUTPUT);
   gfx->begin();
   pinMode(LCD_BL, OUTPUT);
   digitalWrite(LCD_BL, HIGH);
@@ -272,10 +272,9 @@ void setup() {
 void loop() {
   lv_timer_handler(); /* let the GUI do its work */
   delay(5);
-    check_lcd_bl_timeout_timer();                 //ueberprueft u.a. beruehrung
+  check_lcd_bl_timeout_timer();  //ueberprueft u.a. beruehrung
   check_if_power_button_is_pressed_once();
   refresh_qmi_readings_if_active_mpu();
-
 }
 /*
  if(lv_disp_get_inactive_time(NULL) > 7000) {
@@ -283,82 +282,46 @@ void loop() {
 sys_delay_ms(1000);
     }*/
 
-void every_ten_seconds(){
+void every_ten_seconds() {
   every_ten_sec_counter++;
-    if (every_ten_sec_counter >= 10 || every_ten_sec_counter < 0) {  //direkt zum start <0 und alle 10 sec danach
-    if(lv_anim_count_running()>0){
+  if (every_ten_sec_counter >= 10 || every_ten_sec_counter < 0) {  //direkt zum start <0 und alle 10 sec danach
+    if (lv_anim_count_running() > 0) {
       last_touch_time = millis();
     }
-      if (qmi.getDataReady()) {
-        float qmi_data_current = qmi.getTemperature_C();
-        float voltage = 0;
-        float voltage_sum = 0;
-        for(int z = 0; z<3; z++){
-          voltage = analogReadMilliVolts(voltageDividerPin);
-          voltage_sum = voltage_sum + voltage;
-          delay(5);
-        }
-        voltageStr = String(voltage_sum/1000) + " V";
-        lv_label_set_text(label_voltage, voltageStr.c_str());
-        if (voltage_sum <= 3500) {
-          esp_deep_sleep_start();
-        }
+    getQmiDataWhenNecessary();
+  }
+}
 
-        set_temp(bar, qmi_data_current);
-        set_value(bar_volt, voltage_sum);
-
-        temp_string = String(qmi_data_current);
-        temp_string += "°C";
-        lv_label_set_text(label_temperature, temp_string.c_str());
-        every_ten_sec_counter = 0;
-
-        float temp_for_chart = qmi_data_current;
-        for (int i = 0; i <= 18; i++) {
-          ser2->y_points[i] = ser2->y_points[i + 1];
-        }
-        ser2->y_points[19] = (temp_for_chart * 10);     //macht 29.5 wenn temp = 30.5
-      }
-        int min = 1000;
-        int max = 0;
-        for (int i = 0; i <= 19; i++) {
-          if(ser2->y_points[i] < min){
-            min = ser2->y_points[i];
-          }
-          if(ser2->y_points[i] > max){
-            max = ser2->y_points[i];
-          }
-        }
-             if((max - min) < 20){
-          max = min + 20;
-        }
-        USBSerial.println(min);
-        USBSerial.println(max);
-
-        // Compute fake_chart range with float division, then truncate to int
-        lv_coord_t fake_min = (lv_coord_t)((min / 10.0) - 0.3);
-        lv_coord_t fake_max = (lv_coord_t)((max / 10.0) + 1.3);
-
-        lv_chart_set_range(fake_chart, LV_CHART_AXIS_PRIMARY_Y, fake_min, fake_max);
-        lv_chart_refresh(fake_chart);
-        USBSerial.println("untere grenze fake chart: " + String(fake_min) + " obere grenze fake chart: " + String(fake_max));
-
-        // chart range = fake_chart range × 10 (ensures visual alignment)
-        lv_chart_set_range(chart, LV_CHART_AXIS_PRIMARY_Y, fake_min * 10, fake_max * 10);
-        USBSerial.println("untere grenze real chart: " + String(fake_min * 10) + " obere grenze real chart: " + String(fake_max * 10));
-        USBSerial.print("eingetragene zu hohe temp: ");
-        USBSerial.println(ser2->y_points[19]);
-        USBSerial.println("");
-        USBSerial.println("");
-        lv_chart_refresh(chart);   
-        /*Problem:
-
--temp 47,1°
-fake chart 47.1 - 0.3 = 46.8°
----skala nimmt aber nur ints also wird aus 46.8 als untere grenze 46
-
--real chart kann aber 468 (also 46.8) annehmen und macht es auch
-*/    
+static void getQmiDataWhenNecessary() {
+  if (qmi.getDataReady()) {
+    float qmi_data_current = qmi.getTemperature_C();
+    float voltage = 0;
+    float voltage_sum = 0;
+    for (int z = 0; z < 3; z++) {
+      voltage = analogReadMilliVolts(voltageDividerPin);
+      voltage_sum = voltage_sum + voltage;
+      delay(5);
     }
+    voltageStr = String(voltage_sum / 1000) + " V";
+    lv_label_set_text(label_voltage, voltageStr.c_str());
+    if (voltage_sum <= 3500) {
+      esp_deep_sleep_start();
+    }
+
+    set_temp(bar, qmi_data_current);
+    set_value(bar_volt, voltage_sum);
+
+    temp_string = String(qmi_data_current);
+    temp_string += "°C";
+    lv_label_set_text(label_temperature, temp_string.c_str());
+    every_ten_sec_counter = 0;
+
+    float temp_for_chart = qmi_data_current;
+    for (int i = 0; i <= 18; i++) {
+      ser2->y_points[i] = ser2->y_points[i + 1];
+    }
+    ser2->y_points[19] = (temp_for_chart * 10);  //macht 29.5 wenn temp = 30.5
+  }
 }
 
 static void set_temp(void *bar, int32_t temp) {

@@ -36,7 +36,7 @@ void chech_wifi_and_fetch(){
       
     }
   }else if(wifi_state == 3){        //wifi besteht, start time fetch
-    configTime(1 * 7200, 0,"pool.ntp.org", "1.pool.ntp.org");  // Time zone
+    configTime(1 * 3600, 1*3600,"pool.ntp.org", "1.pool.ntp.org");  // Time zone
     wifi_state = 4;
     USBSerial.println("time server started");
   }else if(wifi_state == 4){          //time fetch erfolgreich?
