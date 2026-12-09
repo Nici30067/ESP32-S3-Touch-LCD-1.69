@@ -48,7 +48,7 @@ void timer_ended(lv_timer_t *timer) {
 //Ab hier system Timer
 
 void system_timer_1_ended(lv_timer_t *timer) {
-  chech_wifi_and_fetch();
+  //chech_wifi_and_fetch();
 
   if (Serial) {
     last_touch_time = millis();

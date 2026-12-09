@@ -277,8 +277,6 @@ void loop() {
   delay(5);
   check_lcd_bl_timeout_timer();  //ueberprueft u.a. beruehrung
   refresh_qmi_readings_if_active_mpu();
-  USBSerial.println(lv_disp_get_inactive_time(NULL));
-  //chain(NULL);
   //lv_async_call(chain, NULL);
 }
 /*
@@ -287,12 +285,11 @@ void loop() {
 sys_delay_ms(1000);
     }*/
   static void chain(void* user_data){
-    
-    for(int i = 0; i < 1000; i++){
-        USBSerial.println("now I am printing");
-    }
+    delay(3);
   }
 
+/*
+  THIS IS IN TIMER.CPP FILE*/
 void every_ten_seconds() {
   every_ten_sec_counter++;
   if (every_ten_sec_counter >= 10 || every_ten_sec_counter < 0) {  //direkt zum start <0 und alle 10 sec danach

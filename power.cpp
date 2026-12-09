@@ -47,7 +47,7 @@ void setEspToSleep() {
 //esp_sleep_enable_timer_wakeup(20000000)
 //esp_deep_sleep_start();
 void check_lcd_bl_timeout_timer() {
-  if(lv_disp_get_inactive_time(NULL) > SCREEN_TIMEOUT && !timer_is_activated && wifi_state == 0 && lv_anim_count_running()<1){
+  if(lv_disp_get_inactive_time(NULL) > SCREEN_TIMEOUT && !timer_is_activated && /*IF WIFI IS NOT DONE && */lv_anim_count_running()<1){
     setEspToSleep();
   }
   //yield();delay(50);      // kein plan wozu ich das hier mal benutzt habe
