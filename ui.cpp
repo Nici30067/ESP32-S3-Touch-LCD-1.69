@@ -505,7 +505,7 @@ void event_handler_label_qmi_refresh(lv_event_t *e) {
   lv_event_code_t code = lv_event_get_code(e);
 
   if (code == LV_EVENT_DRAW_MAIN) {
-    USBSerial.println("jetzt ist es sichtbar");
+    //USBSerial.println("jetzt ist es sichtbar");
   }
 }
 

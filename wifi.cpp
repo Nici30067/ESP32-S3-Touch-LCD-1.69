@@ -7,15 +7,20 @@
 #include "timer.h"
 
 
-const int WIFI_TIMEOUT = 0;
+const int WIFI_TIMEOUT = 15000;
+const int SEVER_TIMEOUT = 30000;
 bool timerIsOver = false;
+bool serverTimerIsOver = false;
 
 void wifiTimerCb(lv_timer_t *timer) {
   timerIsOver = true;
 }
+void serverTimeoutTimerCb(lv_timer_t *timer) {
+  serverTimerIsOver = true;
+}
 
 static void connectToWifiAndGetCurrentTime(void *user_data) {
-  lv_timer_t *timeOutTimer = lv_timer_create(wifiTimerCb, WIFI_TIMEOUT, &user_data);
+  lv_timer_t *timeOutTimer = lv_timer_create(wifiTimerCb, WIFI_TIMEOUT, NULL);
   lv_timer_ready(timeOutTimer);
   WiFi.mode(WIFI_STA);
   WiFi.begin("D", "11111112");
@@ -29,8 +34,13 @@ static void connectToWifiAndGetCurrentTime(void *user_data) {
   if (WiFi.status() == WL_CONNECTED) {
     lv_label_set_text(get_wifi_time_button_label, "connected");
     USBSerial.println(WiFi.localIP());
+    delay(50);
     updateAndRefreshToCorrectTime();
+
+    delay(3000);
     turnOffWifi();
+    USBSerial.println("Wifi is now OFF");
+
   } else {
     lv_label_set_text(get_wifi_time_button_label, "error");
     turnOffWifi();
@@ -49,7 +59,15 @@ void updateAndRefreshToCorrectTime() {
   //if (wifi_server_timeout > 60) {
   //  lv_label_set_text(get_wifi_time_button_label, "Prob server");  //server antwortet nicht
  // }
+ lv_timer_t *serverTimeoutTimer = lv_timer_create(serverTimeoutTimerCb, SEVER_TIMEOUT, NULL);
+   lv_timer_ready(serverTimeoutTimer);
+
+ while(t < 1577836800 && !serverTimerIsOver){
+
+ }
   if (t > 1577836800) {  //time fetch ist sinnvoll
+          USBSerial.println("time fetch ist acutally useful");
+
     struct tm *timeinfo = localtime(&t);
     //USBSerial.println(timeinfo->tm_hour);
     //USBSerial.println(timeinfo->tm_min);
@@ -63,6 +81,7 @@ void updateAndRefreshToCorrectTime() {
     minute = timeinfo->tm_min;
     second = timeinfo->tm_sec;
     //USBSerial.println("current time store successfull");
+    USBSerial.println("minute ist " + minute);
     rtc.setDateTime(year, month, day, hour, minute, second);
     //USBSerial.println("rtc set date successfull");
   }
