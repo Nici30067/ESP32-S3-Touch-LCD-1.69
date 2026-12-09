@@ -110,6 +110,24 @@ void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data) {  //
 /*
                     den power button so konfugurieren sodass ein langer Klick da drauf ein menü öffnet und ein kurzer die Uhr ausschaltet
 
+const int inputPin = 2; // Must be an interrupt-capable pin (e.g., Pin 2 on Uno/Nano)
+volatile bool powerButtonPressed = false;
+
+void check_if_power_button_is_pressed_once() {
+  powerButtonPressed = true; // Keep ISR short and fast
+}
+
+void setup() {
+  pinMode(inputPin, INPUT_PULLUP); // Use internal pull-up resistor
+  attachInterrupt(digitalPinToInterrupt(inputPin), check_if_power_button_is_pressed_once, FALLING);
+}
+
+void loop() {
+  if (powerButtonPressed) {
+    // Handle your button press logic here safely
+    powerButtonPressed = false; // Reset flag
+  }
+}
 
                   Ziel: Smartwacht bauen!
                   TILE ANIMATION CALLBACK
@@ -206,6 +224,7 @@ void setup() {
 
   //energie keys:
   pinMode(inputPin, INPUT);
+  attachInterrupt(digitalPinToInterrupt(inputPin), setEspToSleep, FALLING);
   pinMode(outputPin, OUTPUT);
   digitalWrite(outputPin, HIGH);  // Initialize output pin to HIGH --->>> pin 41
   //pinMode(BL_PIN, OUTPUT);  // sets the pin as output->>>>pin for pwm backlight
@@ -220,8 +239,6 @@ void setup() {
   gfx->fillScreen(WHITE);
 
   USBSerial.println("lv init successfull");
-  USBSerial.println(sizeof(lv_color_t));
-  USBSerial.println(sizeof(lv_color_t));
   lv_color_t *buf1 = (lv_color_t *)heap_caps_malloc(LCD_WIDTH * LCD_HEIGHT / 4 * sizeof(lv_color_t), MALLOC_CAP_DMA);
   lv_color_t *buf2 = (lv_color_t *)heap_caps_malloc(LCD_WIDTH * LCD_HEIGHT / 4 * sizeof(lv_color_t), MALLOC_CAP_DMA);
 
@@ -278,9 +295,9 @@ void loop() {
   lv_timer_handler(); /* let the GUI do its work */
   delay(5);
   check_lcd_bl_timeout_timer();  //ueberprueft u.a. beruehrung
-  check_if_power_button_is_pressed_once();
   refresh_qmi_readings_if_active_mpu();
-  chain(NULL);
+  USBSerial.println(lv_disp_get_inactive_time(NULL));
+  //chain(NULL);
   //lv_async_call(chain, NULL);
 }
 /*
