@@ -108,26 +108,7 @@ void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data) {  //
             \______/    |__/  |__/  |__/|__/  |__/   |__/   
 */
 /*
-                    den power button so konfugurieren sodass ein langer Klick da drauf ein menü öffnet und ein kurzer die Uhr ausschaltet
-
-const int inputPin = 2; // Must be an interrupt-capable pin (e.g., Pin 2 on Uno/Nano)
-volatile bool powerButtonPressed = false;
-
-void check_if_power_button_is_pressed_once() {
-  powerButtonPressed = true; // Keep ISR short and fast
-}
-
-void setup() {
-  pinMode(inputPin, INPUT_PULLUP); // Use internal pull-up resistor
-  attachInterrupt(digitalPinToInterrupt(inputPin), check_if_power_button_is_pressed_once, FALLING);
-}
-
-void loop() {
-  if (powerButtonPressed) {
-    // Handle your button press logic here safely
-    powerButtonPressed = false; // Reset flag
-  }
-}
+                  simplify wifi method with async calls
 
                   Ziel: Smartwacht bauen!
                   TILE ANIMATION CALLBACK

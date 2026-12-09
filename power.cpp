@@ -19,7 +19,7 @@ lv_obj_t *bar_volt;
 lv_obj_t *label_voltage;
 String voltageStr;
 int every_ten_sec_counter = -2;
-int32_t display_timer_off_time = 60000;
+int SCREEN_TIMEOUT = 60000;
 
 
 void setEspToSleep() {
@@ -41,36 +41,14 @@ void setEspToSleep() {
       last_touch_time = millis();  //60 sec timer wird auch jetzt neu gestartet
     //delay(100);  // Used to eliminate button noise
 }
-
 //esp_sleep_pd_config(ESP_PD_DOMAIN_RTC_PERIPH, ESP_PD_OPTION_OFF);
 //esp_sleep_pd_config(ESP_PD_DOMAIN_SLOW_MEM, ESP_PD_OPTION_OFF);
 //esp_sleep_pd_config(ESP_PD_DOMAIN_RTC_FAST_MEM, ESP_PD_OPTION_OFF);
 //esp_sleep_enable_timer_wakeup(20000000)
 //esp_deep_sleep_start();
-
-
 void check_lcd_bl_timeout_timer() {
-  if (digitalRead(14) == LOW || last_touch_time == 0) {
-    last_touch_time = millis();
+  if(lv_disp_get_inactive_time(NULL) > SCREEN_TIMEOUT && !timer_is_activated && wifi_state == 0 && lv_anim_count_running()<1){
+    setEspToSleep();
   }
-
-  if (last_touch_time + display_timer_off_time < millis() && !timer_is_activated && wifi_state == 0 && lv_anim_count_running()<1) {  //60000 ist die dauer des screen timeouts
-    analogWrite(LCD_BL, 0);
-    pinMode(LCD_BL, OUTPUT);
-    digitalWrite(LCD_BL, HIGH);
-    esp_sleep_enable_ext0_wakeup(GPIO_NUM_14, LOW);
-    lv_obj_set_tile(tv, tile1, LV_ANIM_OFF);
-    digitalWrite(LCD_BL, LOW);
-    delay(500);
-    esp_light_sleep_start();
-    /*das hier ist neu*/yield(); 
-                        delay(50);
-    digitalWrite(LCD_BL, HIGH);  //display aktiv nachdem light sleep beendet
-    if (backlight_pwm != 0) {
-      analogWrite(LCD_BL, backlight_pwm);
-    }
-    /*lv_timer_handler_run_in_period(10);                   hier bin ich mir nicht so sicher*/
-    every_ten_sec_counter = 10;
-    last_touch_time = millis();
-  }
+  //yield();delay(50);      // kein plan wozu ich das hier mal benutzt habe
 }

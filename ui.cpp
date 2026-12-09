@@ -567,19 +567,19 @@ void event_handler_timer_decrease_button(lv_event_t *e) {
 }
 
 void event_handler_display_timer_off_1(lv_event_t *e) {
-  display_timer_off_time = 15000;  //15 sekunden
+  SCREEN_TIMEOUT = 15000;  //15 sekunden
   lv_obj_add_style(button_display_off_after_one_min, &clicked_btn_style, 0);
   lv_obj_remove_style(button_display_off_after_five_min, &clicked_btn_style, 0);
   lv_obj_remove_style(button_display_never_off, &clicked_btn_style, 0);
 }
 void event_handler_display_timer_off_2(lv_event_t *e) {
-  display_timer_off_time = 60000;  // 1 min
+  SCREEN_TIMEOUT = 60000;  // 1 min
   lv_obj_add_style(button_display_off_after_five_min, &clicked_btn_style, 0);
   lv_obj_remove_style(button_display_off_after_one_min, &clicked_btn_style, 0);
   lv_obj_remove_style(button_display_never_off, &clicked_btn_style, 0);
 }
 void event_handler_display_timer_off_3(lv_event_t *e) {
-  display_timer_off_time = 36000000;  //10 stunden
+  SCREEN_TIMEOUT = 36000000;  //10 stunden
   lv_obj_add_style(button_display_never_off, &clicked_btn_style, 0);
   lv_obj_remove_style(button_display_off_after_one_min, &clicked_btn_style, 0);
   lv_obj_remove_style(button_display_off_after_five_min, &clicked_btn_style, 0);

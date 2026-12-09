@@ -24,9 +24,10 @@ extern String calculated_percentage_string;
 extern lv_obj_t *bar;
 extern lv_obj_t *bar_volt;
 extern int every_ten_sec_counter;
-extern int32_t display_timer_off_time;
+extern int SCREEN_TIMEOUT;
 
-void check_if_power_button_is_pressed_once();
+
+void setEspToSleep();
 void check_lcd_bl_timeout_timer();
 void every_ten_seconds();
 
