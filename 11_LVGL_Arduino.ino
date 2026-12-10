@@ -94,74 +94,7 @@ void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data) {  //
     data->state = LV_INDEV_STATE_REL;
   }
 }
-/*
-              /$$$$$$  /$$$$$$$$ /$$$$$$  /$$$$$$$  /$$$$$$$$
-            /$$__  $$|__  $$__//$$__  $$| $$__  $$|__  $$__/
-            | $$  \__/   | $$  | $$  \ $$| $$  \ $$   | $$   
-            |  $$$$$$    | $$  | $$$$$$$$| $$$$$$$/   | $$   
-            \____  $$   | $$  | $$__  $$| $$__  $$   | $$   
-            /$$  \ $$   | $$  | $$  | $$| $$  \ $$   | $$   
-            |  $$$$$$/   | $$  | $$  | $$| $$  | $$   | $$   
-            \______/    |__/  |__/  |__/|__/  |__/   |__/   
-*/
-/*
-                  simplify wifi method with async calls
-                  add if(!Serial) to turnOff 
 
-                  Ziel: Smartwacht bauen!
-                  TILE ANIMATION CALLBACK
-                -refresh für qmi rein in callback
-      energiestatistik Chart: alle striche entfernen und Zahlen weiter rechts
-      -irgendwas mit dem buzzer
-      -alles raus aus loop und rein in callbacks(als event bsp tile focused)
-      -LIGHT SLEEP FORCED WAKE UP DAMIT ER NICHT UNTER THRESHOLD 3.5V LÄUFT 
--moisture tolerance : https://files.waveshare.com/wiki/common/Esp32-s3_technical_reference_manual_en.pdf; s. 1418
--Wetter anzeigen
--puls messen (mit zusatzsensor)
--display soll langsam aus gehen und nicht abrubt dunkel
--Benachrichtigung vom handy
--deepdive uhr: https://www.reddit.com/r/3Dprinting/comments/mkz25o/my_friend_and_i_3d_printed_the_housing_for_a_diy/
--rgb strip steuern via matter: https://docs.espressif.com/projects/arduino-esp32/en/latest/matter/matter.html
--Idee für wrist induced backlight activation:
-      -bei gyrometer innerhalb bereich x, licht an. Jedoch nur, wenn acc so ist
-          -viele tests machen
-      -wenn gyroskop innerhalb xxx ist, an das lciht(immer in position mit display nach obne)
-
-      -wenn alle beträge der acc data addiert weniger als 0.4 sind, display an
-
-EFFICIENCY
-Youtube video: https://www.youtube.com/watch?v=K42VbYoDgjU
--1 HZ wenn kein touch auf displayd
--LVGL WEBSITE-> SLEEP MANAGEMENT
-setCpuFrequencyMhz(20);
-
-Wrist movement detection:
-IF (Gyroscope_Rotation_Rate < Schwellenwert_Ruhe) UND (Accelerometer_Varianz < Schwellenwert_Ruhe):
-    // Arm ist ruhig
-    SET Zustand = "STILL"
-    RESET Timer
-
-  ELSE IF (Zustand == "STILL") UND (Gyroscope_Rotation_Rate > Schwellenwert_Bewegung):
-    // Schnelle Bewegung erkannt
-    SET Zustand = "MOVING_UP"
-    START Timer_Movement
-    SPEICHERE Start_Orientierung
-
-  ELSE IF (Zustand == "MOVING_UP"):
-    // Prüfen, ob die Bewegung gestoppt hat und der Arm stabil ist
-    IF (Gyroscope_Rotation_Rate < Schwellenwert_Stabilisierung) UND (Timer_Movement > Min_Dauer_Bewegung):
-        // Prüfen, ob der Arm nun horizontal ist (Display zeigt zum Nutzer)
-        IF (Neigungswinkel_Accelerometer liegt im Bereich 0° bis 60°):
-            AKTIVIERE_DISPLAY()
-            SET Zustand = "ACTIVE"
-        ELSE:
-            // Bewegung war falsch (z.B. Arm wurde nur seitlich geschwungen)
-            SET Zustand = "STILL"
-    ELSE IF (Timer_Movement > Max_Dauer_Bewegung):
-        // Bewegung dauerte zu lange (z.B. langsames Heben) -> Ignorieren
-        SET Zustand = "STILL"
-
-*/
 void setup() {
   USBSerial.begin(115200); /* prepare for possible serial debug */
   pinMode(voltageDividerPin, INPUT);
@@ -177,7 +110,7 @@ void setup() {
   }
   //while (!Serial);
 
-#ifdef USE_WIRE
+ #ifdef USE_WIRE
   //Using WIRE !!
   if (!qmi.begin(Wire, QMI8658_L_SLAVE_ADDRESS)) {
     USBSerial.println("Failed to find QMI8658 - check your wiring!");
@@ -185,14 +118,14 @@ void setup() {
       delay(1000);
     }
   }
-#else
+ #else
   if (!qmi.begin(LCD_CS)) {
     USBSerial.println("Failed to find QMI8658 - check your wiring!");
     while (1) {
       delay(1000);
     }
   }
-#endif
+ #endif
 
   qmi_setup();  //start qmi sensor
 
@@ -220,9 +153,9 @@ void setup() {
   lv_color_t *buf1 = (lv_color_t *)heap_caps_malloc(LCD_WIDTH * LCD_HEIGHT / 4 * sizeof(lv_color_t), MALLOC_CAP_DMA);
   lv_color_t *buf2 = (lv_color_t *)heap_caps_malloc(LCD_WIDTH * LCD_HEIGHT / 4 * sizeof(lv_color_t), MALLOC_CAP_DMA);
 
-#if LV_USE_LOG != 0
+ #if LV_USE_LOG != 0
   lv_log_register_print_cb(my_print); /* register print function for debugging */
-#endif
+ #endif
 
   lv_disp_draw_buf_init(&draw_buf, buf1, buf2, LCD_WIDTH * LCD_HEIGHT / 4);
 
@@ -269,14 +202,10 @@ void loop() {
   delay(5);
   check_lcd_bl_timeout_timer();  //ueberprueft u.a. beruehrung
   refresh_qmi_readings_if_active_mpu();
-  lv_async_call(chain, NULL);
+  //lv_async_call(chain, NULL);
 }
-/*
- if(lv_disp_get_inactive_time(NULL) > 7000) {
-      USBSerial.println("jetzt");
-sys_delay_ms(1000);
-    }*/
-  static void chain(void* user_data){
-    delay(100);
-    USBSerial.println(lv_disp_get_inactive_time(NULL));
-  }
+
+static void chain(void *user_data) {
+  delay(100);
+  USBSerial.println(lv_disp_get_inactive_time(NULL));
+}
