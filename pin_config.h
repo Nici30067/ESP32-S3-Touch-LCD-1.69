@@ -17,4 +17,6 @@
 #define TP_RST 13
 #define TP_INT 14
 
+#define SYS_OUT 40
+#define SYS_EN 41
 #define BUZZER 42

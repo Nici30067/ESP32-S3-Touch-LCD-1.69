@@ -53,25 +53,16 @@ void updateAndRefreshToCorrectTime() {
   configTime(1 * 3600, 1 * 3600, "pool.ntp.org", "1.pool.ntp.org");  // Time zone
   //USBSerial.println("time server started");
   time(&t);  // Get current time information, followUp
-  //USBSerial.print("t=");
-  //USBSerial.println(t);
-  //wifi_server_timeout++;
-  //if (wifi_server_timeout > 60) {
-  //  lv_label_set_text(get_wifi_time_button_label, "Prob server");  //server antwortet nicht
- // }
- lv_timer_t *serverTimeoutTimer = lv_timer_create(serverTimeoutTimerCb, SEVER_TIMEOUT, NULL);
-   lv_timer_ready(serverTimeoutTimer);
+             //USBSerial.print("t=");
+             //USBSerial.println(t);
+  lv_timer_t *serverTimeoutTimer = lv_timer_create(serverTimeoutTimerCb, SEVER_TIMEOUT, NULL);
+  lv_timer_ready(serverTimeoutTimer);
 
- while(t < 1577836800 && !serverTimerIsOver){
-
- }
+  while (t < 1577836800 && !serverTimerIsOver) {
+  }
   if (t > 1577836800) {  //time fetch ist sinnvoll
-          USBSerial.println("time fetch ist acutally useful");
-
+    USBSerial.println("time fetch ist acutally useful");
     struct tm *timeinfo = localtime(&t);
-    //USBSerial.println(timeinfo->tm_hour);
-    //USBSerial.println(timeinfo->tm_min);
-    //USBSerial.println("time fetch successfull");
     lv_label_set_text(get_wifi_time_button_label, "time");
 
     year = timeinfo->tm_year + 1900;

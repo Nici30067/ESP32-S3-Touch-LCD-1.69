@@ -20,9 +20,6 @@
 #ifndef SENSOR_IRQ
 #define SENSOR_IRQ -1
 #endif
-#define IMU_CS 5
-
-
 
 Arduino_DataBus *bus = new Arduino_ESP32SPI(LCD_DC, LCD_CS, LCD_SCK, LCD_MOSI);  //4 Schnittstellen DATEN
 Arduino_GFX *gfx = new Arduino_ST7789(bus, LCD_RST /* RST */, 0 /* rotation */, true /* IPS */, LCD_WIDTH, LCD_HEIGHT, 0, 20, 0, 0);
@@ -109,6 +106,7 @@ void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data) {  //
 */
 /*
                   simplify wifi method with async calls
+                  add if(!Serial) to turnOff 
 
                   Ziel: Smartwacht bauen!
                   TILE ANIMATION CALLBACK
@@ -188,7 +186,7 @@ void setup() {
     }
   }
 #else
-  if (!qmi.begin(IMU_CS)) {
+  if (!qmi.begin(LCD_CS)) {
     USBSerial.println("Failed to find QMI8658 - check your wiring!");
     while (1) {
       delay(1000);
@@ -204,17 +202,16 @@ void setup() {
   USBSerial.println("device state is successfull");
 
   //energie keys:
-  pinMode(inputPin, INPUT);
-  attachInterrupt(digitalPinToInterrupt(inputPin), setEspToSleep, FALLING);
-  pinMode(outputPin, OUTPUT);
-  digitalWrite(outputPin, HIGH);  // Initialize output pin to HIGH --->>> pin 41
+  pinMode(SYS_OUT, INPUT);
+  attachInterrupt(digitalPinToInterrupt(SYS_OUT), setEspToSleep, FALLING);
+  pinMode(SYS_EN, OUTPUT);
+  digitalWrite(SYS_EN, HIGH);  // Initialize output pin to HIGH --->>> pin 41
   //pinMode(BL_PIN, OUTPUT);  // sets the pin as output->>>>pin for pwm backlight
   pinMode(BUZZER, OUTPUT);
   gfx->begin();
   pinMode(LCD_BL, OUTPUT);
   digitalWrite(LCD_BL, HIGH);
 
-  USBSerial.println();
   lv_init();
   gfx->setTextColor(WHITE);
   gfx->fillScreen(WHITE);
@@ -247,8 +244,6 @@ void setup() {
   lv_indev_drv_register(&indev_drv);
   USBSerial.println("display driver init successfull");
   //---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-
   if (true) {
     const esp_timer_create_args_t lvgl_tick_timer_args = {
       .callback = &example_increase_lvgl_tick,
@@ -264,10 +259,7 @@ void setup() {
     esp_timer_create(&lvgl_tick_timer_args, &lvgl_tick_timer);
     esp_timer_start_periodic(lvgl_tick_timer, EXAMPLE_LVGL_TICK_PERIOD_MS * 1000);
   }
-
-
   load_ui();
-
   //---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   USBSerial.println("setup finished");
 }
@@ -277,7 +269,7 @@ void loop() {
   delay(5);
   check_lcd_bl_timeout_timer();  //ueberprueft u.a. beruehrung
   refresh_qmi_readings_if_active_mpu();
-  //lv_async_call(chain, NULL);
+  lv_async_call(chain, NULL);
 }
 /*
  if(lv_disp_get_inactive_time(NULL) > 7000) {
@@ -285,56 +277,6 @@ void loop() {
 sys_delay_ms(1000);
     }*/
   static void chain(void* user_data){
-    delay(3);
+    delay(100);
+    USBSerial.println(lv_disp_get_inactive_time(NULL));
   }
-
-/*
-  THIS IS IN TIMER.CPP FILE*/
-void every_ten_seconds() {
-  every_ten_sec_counter++;
-  if (every_ten_sec_counter >= 10 || every_ten_sec_counter < 0) {  //direkt zum start <0 und alle 10 sec danach
-    if (lv_anim_count_running() > 0) {
-      last_touch_time = millis();
-    }
-    getQmiDataWhenNecessary();
-  }
-}
-
-static void getQmiDataWhenNecessary() {
-  if (qmi.getDataReady()) {
-    float qmi_data_current = qmi.getTemperature_C();
-    float voltage = 0;
-    float voltage_sum = 0;
-    for (int z = 0; z < 3; z++) {
-      voltage = analogReadMilliVolts(voltageDividerPin);
-      voltage_sum = voltage_sum + voltage;
-      delay(5);
-    }
-    voltageStr = String(voltage_sum / 1000) + " V";
-    lv_label_set_text(label_voltage, voltageStr.c_str());
-    if (voltage_sum <= 3500) {
-      esp_deep_sleep_start();
-    }
-
-    set_temp(bar, qmi_data_current);
-    set_value(bar_volt, voltage_sum);
-
-    temp_string = String(qmi_data_current);
-    temp_string += "°C";
-    lv_label_set_text(label_temperature, temp_string.c_str());
-    every_ten_sec_counter = 0;
-
-    float temp_for_chart = qmi_data_current;
-    for (int i = 0; i <= 18; i++) {
-      ser2->y_points[i] = ser2->y_points[i + 1];
-    }
-    ser2->y_points[19] = (temp_for_chart * 10);  //macht 29.5 wenn temp = 30.5
-  }
-}
-
-static void set_temp(void *bar, int32_t temp) {
-  lv_bar_set_value((lv_obj_t *)bar, temp, LV_ANIM_OFF);
-}
-static void set_value(void *bar_volt, int value) {
-  lv_bar_set_value((lv_obj_t *)bar_volt, (int32_t)(value), LV_ANIM_OFF);
-}

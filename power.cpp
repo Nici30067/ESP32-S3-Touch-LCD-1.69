@@ -5,11 +5,10 @@
 #include <Arduino.h>
 
 HWCDC USBSerial;
-int inputPin = 40;   // Define GPIO40 as input
-int outputPin = 41;  // Define GPIO41 as output
+//int inputPin = 40;   // Define GPIO40 as input
+//int outputPin = 41;  // Define GPIO41 as output
 bool buttonState = false;
 int backlight_pwm = 0;
-int last_touch_time = 0;    //zeit in ms für 60s timeout von Screen
 int voltageDividerPin = 1;  // GPIO1 pin
 float vRef = 3.3;           // Power supply voltage of ESP32-S3 (unit: volts)
 float R1 = 200000.0;        // Resistance value of the first resistor (unit: ohms)
@@ -38,7 +37,6 @@ void setEspToSleep() {
         analogWrite(LCD_BL, backlight_pwm);
       }
       every_ten_sec_counter = 10;
-      last_touch_time = millis();  //60 sec timer wird auch jetzt neu gestartet
     //delay(100);  // Used to eliminate button noise
 }
 //esp_sleep_pd_config(ESP_PD_DOMAIN_RTC_PERIPH, ESP_PD_OPTION_OFF);

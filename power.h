@@ -3,13 +3,9 @@
 #define POWER_H
 #include "lvgl.h"
 
-extern int inputPin;   // Define GPIO40 as input
-extern int outputPin;  // Define GPIO41 as output
-
 extern bool buttonState;
 extern bool clickDetected;
 extern int backlight_pwm;
-extern int last_touch_time;  //zeit in ms für 60s timeout von Screen
 extern HWCDC USBSerial;
 //ab hier definitions included von voltage.h
 extern int voltageDividerPin;  // GPIO1 pin
@@ -29,7 +25,6 @@ extern int SCREEN_TIMEOUT;
 
 void setEspToSleep();
 void check_lcd_bl_timeout_timer();
-void every_ten_seconds();
 
 
 #endif

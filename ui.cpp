@@ -498,7 +498,6 @@ void start_pomodoro_timer(lv_event_t *e) {
   lv_anim_set_time(&a, (pomodoro_timer_time * 60000));  //pomodoro_timer_time
   lv_anim_start(&a);                                    //startet die animation des pomodoro timer
   //display off erst viel spaeter machen
-  last_touch_time = millis();
 }
 
 void event_handler_label_qmi_refresh(lv_event_t *e) {
