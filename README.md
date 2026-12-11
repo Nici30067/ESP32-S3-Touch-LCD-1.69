@@ -3,7 +3,8 @@ this is a advanced esp 32 s3 1.69 inch touch lcd project
 TODO:
                   simplify wifi method with async calls
                   add if(!Serial) to turnOff 
-
+		check the demo files for faster and better temperatur chart api	
+		
                   Ziel: Smartwacht bauen!
                   TILE ANIMATION CALLBACK
                 -refresh für qmi rein in callback

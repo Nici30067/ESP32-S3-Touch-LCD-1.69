@@ -46,6 +46,7 @@ void my_print(const char *buf) {
   USBSerial.printf(buf);
   USBSerial.flush();
 }
+
 #endif
 
 /* Display flushing */
