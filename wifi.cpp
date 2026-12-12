@@ -10,15 +10,11 @@
 const int WIFI_TIMEOUT = 1000;
 const int SEVER_TIMEOUT = 30000;
 lv_timer_t *timeOutTimer;
+lv_timer_t *serverTimeoutTimer;
 
 void receiveActualTime(lv_timer_t *timer) {
-  time(&t);  // Get current time information, followUp
   //USBSerial.print("t=");
   //USBSerial.println(t);
-  //wifi_server_timeout++;
-  //if (wifi_server_timeout > 60) {
-  //  lv_label_set_text(get_wifi_time_button_label, "Prob server");  //server antwortet nicht
-  // }
 
   if (t > 1577836800) {  //time fetch ist sinnvoll
     USBSerial.println("time fetch ist acutally useful");
@@ -38,6 +34,7 @@ void receiveActualTime(lv_timer_t *timer) {
     //USBSerial.println("current time store successfull");
     USBSerial.println("minute ist " + minute);
     rtc.setDateTime(year, month, day, hour, minute, second);
+    lv_timer_del(serverTimeoutTimer);
     //USBSerial.println("rtc set date successfull");
   }
 }
@@ -47,8 +44,9 @@ void receiveActualTime(lv_timer_t *timer) {
 void startTimeServerFetch() {
   configTime(1 * 3600, 1 * 3600, "pool.ntp.org", "1.pool.ntp.org");  // Time zone
   USBSerial.println("time server started");
-  lv_timer_t *serverTimeoutTimer = lv_timer_create(receiveActualTime, SEVER_TIMEOUT, NULL);
-  //lv_timer_ready(serverTimeoutTimer);
+  time(&t);  // Get current time information, followUp
+  serverTimeoutTimer = lv_timer_create(receiveActualTime, WIFI_TIMEOUT, NULL);
+  lv_timer_set_repeat_count(serverTimeoutTimer, 30);
 }
 void wifiCbGetTimeOrTurnoff(lv_timer_t *timer) {
   if (WiFi.status() == WL_CONNECTED) {
@@ -56,7 +54,7 @@ void wifiCbGetTimeOrTurnoff(lv_timer_t *timer) {
     USBSerial.println(WiFi.localIP());
     startTimeServerFetch();
     lv_timer_del(timeOutTimer);
-  } 
+  }
   /*else {
     lv_label_set_text(get_wifi_time_button_label, "error");
     turnOffWifi();
@@ -71,7 +69,6 @@ static void startWifiConnection(void *user_data) {
   timeOutTimer = lv_timer_create(wifiCbGetTimeOrTurnoff, WIFI_TIMEOUT, NULL);
   lv_timer_set_repeat_count(timeOutTimer, 15);
   //lv_timer_ready(timeOutTimer);
-
 }
 
 
