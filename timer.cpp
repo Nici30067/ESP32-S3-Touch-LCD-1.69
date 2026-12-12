@@ -76,7 +76,6 @@ static void getQmiDataWhenNecessary() {
     temp_string += "°C";
     lv_label_set_text(label_temperature, temp_string.c_str());
     every_ten_sec_counter = 0;
-
   }
 }
 //Ab hier system Timer

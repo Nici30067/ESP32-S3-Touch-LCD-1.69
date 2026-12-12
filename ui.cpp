@@ -85,17 +85,21 @@ void load_ui() {
   lv_obj_center(label_for_time);
   lv_obj_set_y(label_for_time, -40);
   lv_obj_set_style_text_color(label_for_time, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+  lv_label_set_text(label_for_time, "");
 
   /*Tile1: temperature label*/
   label_temperature = lv_label_create(tile1);
   lv_label_set_text(label_temperature, "loading...");
   lv_obj_set_pos(label_temperature, 80, 160);
   lv_obj_set_style_text_color(label_temperature, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+  lv_label_set_text(label_temperature, "");
+
   /*Tile1: voltage label */
   label_voltage = lv_label_create(tile1);
   lv_label_set_recolor(label_voltage, true);
   lv_obj_set_pos(label_voltage, 120, 240);
   lv_obj_set_style_text_color(label_voltage, lv_color_hex(0xFFFFFF), LV_PART_MAIN);
+  lv_label_set_text(label_voltage, "");
   //label_percentage = lv_label_create(tile1);
   //lv_label_set_recolor(label_percentage, true);
   //lv_obj_set_pos(label_percentage, 50, 230);
@@ -430,6 +434,9 @@ void load_ui() {
   //Start system timer
   static uint32_t user_data = 0;
   system_timer_1 = lv_timer_create(system_timer_1_ended, 1000, &user_data);
+  const esp_timer_create_args_t system_timer_args = {
+      .skip_unhandled_events = true
+    };
   lv_timer_set_repeat_count(system_timer_1, -1);
 }
 

@@ -23,21 +23,22 @@ int SCREEN_TIMEOUT = 60000;
 
 void setEspToSleep() {
 
-      analogWrite(LCD_BL, 0);
-      pinMode(LCD_BL, OUTPUT);
-      digitalWrite(LCD_BL, HIGH);
-      //esp_sleep_enable_timer_wakeup(10 * 1000000ULL);
-      esp_sleep_enable_ext0_wakeup(GPIO_NUM_14, LOW);
-      lv_obj_set_tile(tv, tile1, LV_ANIM_OFF);
-      digitalWrite(LCD_BL, LOW);
-      //delay(500);           this causes a panic
-      esp_light_sleep_start();
-      digitalWrite(LCD_BL, HIGH);  //display aktiv nachdem light sleep beendet
-      if (backlight_pwm != 0) {
-        analogWrite(LCD_BL, backlight_pwm);
-      }
-      every_ten_sec_counter = 10;
-    //delay(100);  // Used to eliminate button noise
+  analogWrite(LCD_BL, 0);
+  pinMode(LCD_BL, OUTPUT);
+  digitalWrite(LCD_BL, HIGH);
+  //esp_sleep_enable_timer_wakeup(10 * 1000000ULL);
+  esp_sleep_enable_ext0_wakeup(GPIO_NUM_14, LOW);
+  lv_obj_set_tile(tv, tile1, LV_ANIM_OFF);
+  digitalWrite(LCD_BL, LOW);
+  //delay(500);           this causes a panic
+  esp_deep_sleep_start();
+  //esp_light_sleep_start();
+  digitalWrite(LCD_BL, HIGH);  //display aktiv nachdem light sleep beendet
+  if (backlight_pwm != 0) {
+    analogWrite(LCD_BL, backlight_pwm);
+  }
+  every_ten_sec_counter = 10;
+  //delay(100);  // Used to eliminate button noise
 }
 //esp_sleep_pd_config(ESP_PD_DOMAIN_RTC_PERIPH, ESP_PD_OPTION_OFF);
 //esp_sleep_pd_config(ESP_PD_DOMAIN_SLOW_MEM, ESP_PD_OPTION_OFF);
@@ -45,7 +46,7 @@ void setEspToSleep() {
 //esp_sleep_enable_timer_wakeup(20000000)
 //esp_deep_sleep_start();
 void check_lcd_bl_timeout_timer() {
-  if(lv_disp_get_inactive_time(NULL) > SCREEN_TIMEOUT && !timer_is_activated && /*IF WIFI IS NOT DONE && */lv_anim_count_running()<1){
+  if (lv_disp_get_inactive_time(NULL) > SCREEN_TIMEOUT && !timer_is_activated && /*IF WIFI IS NOT DONE && */ lv_anim_count_running() < 1 && !USBSerial.isConnected()) {
     setEspToSleep();
   }
   //yield();delay(50);      // kein plan wozu ich das hier mal benutzt habe

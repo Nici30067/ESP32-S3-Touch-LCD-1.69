@@ -19,14 +19,14 @@ void serverTimeoutTimerCb(lv_timer_t *timer) {
   serverTimerIsOver = true;
 }
 
-static void connectToWifiAndGetCurrentTime(void *user_data) {
+void connectToWifiAndGetCurrentTime(void *user_data) {
   lv_timer_t *timeOutTimer = lv_timer_create(wifiTimerCb, WIFI_TIMEOUT, NULL);
   lv_timer_ready(timeOutTimer);
+  vTaskDelay(pdMS_TO_TICKS(500));  // this is supposed to be non blocking
   WiFi.mode(WIFI_STA);
   WiFi.begin("D", "11111112");
   WiFi.setTxPower(WIFI_POWER_8_5dBm);
   USBSerial.print("Connecting to WiFi ..");
-  lv_label_set_text(get_wifi_time_button_label, "start");
 
   while (WiFi.status() != WL_CONNECTED && !timerIsOver) {
   }
@@ -34,12 +34,14 @@ static void connectToWifiAndGetCurrentTime(void *user_data) {
   if (WiFi.status() == WL_CONNECTED) {
     lv_label_set_text(get_wifi_time_button_label, "connected");
     USBSerial.println(WiFi.localIP());
-    delay(50);
+    vTaskDelay(pdMS_TO_TICKS(500));
+    USBSerial.println("Method call to updateAndRefreshToCorrectTime");
     updateAndRefreshToCorrectTime();
+    USBSerial.println("Method updateAndRefreshToCorrectTime is now done with work");
 
-    delay(3000);
-    turnOffWifi();
-    USBSerial.println("Wifi is now OFF");
+
+    //turnOffWifi();
+    //USBSerial.println("Wifi is now OFF");
 
   } else {
     lv_label_set_text(get_wifi_time_button_label, "error");
@@ -51,14 +53,19 @@ static void connectToWifiAndGetCurrentTime(void *user_data) {
 //WiFi.mode(WIFI_MODE_NULL);    // Vollständiges Reset
 void updateAndRefreshToCorrectTime() {
   configTime(1 * 3600, 1 * 3600, "pool.ntp.org", "1.pool.ntp.org");  // Time zone
-  //USBSerial.println("time server started");
+  unsigned long currentTime = millis();
+  vTaskDelay(pdMS_TO_TICKS(500));
+  USBSerial.println("time server started");
   time(&t);  // Get current time information, followUp
-             //USBSerial.print("t=");
-             //USBSerial.println(t);
-  lv_timer_t *serverTimeoutTimer = lv_timer_create(serverTimeoutTimerCb, SEVER_TIMEOUT, NULL);
-  lv_timer_ready(serverTimeoutTimer);
+  unsigned long currenttTime = millis();
+  USBSerial.print("t=");
+  //USBSerial.println(t);
+  //lv_timer_t *serverTimeoutTimer = lv_timer_create(serverTimeoutTimerCb, SEVER_TIMEOUT, NULL);
+  //lv_timer_ready(serverTimeoutTimer);
 
-  while (t < 1577836800 && !serverTimerIsOver) {
+  while (t < 1577836800) {
+    delay(1000);
+    USBSerial.println("Still waiting for time server");
   }
   if (t > 1577836800) {  //time fetch ist sinnvoll
     USBSerial.println("time fetch ist acutally useful");
@@ -71,10 +78,10 @@ void updateAndRefreshToCorrectTime() {
     hour = timeinfo->tm_hour;
     minute = timeinfo->tm_min;
     second = timeinfo->tm_sec;
-    //USBSerial.println("current time store successfull");
+    USBSerial.println("current time store successfull");
     USBSerial.println("minute ist " + minute);
     rtc.setDateTime(year, month, day, hour, minute, second);
-    //USBSerial.println("rtc set date successfull");
+    USBSerial.println("rtc set date successfull");
   }
 }
 
@@ -87,6 +94,8 @@ void turnOffWifi() {
 }
 
 void event_handler_get_wifi_time_button(lv_event_t *e) {
+  lv_label_set_text(get_wifi_time_button_label, "start");
   lv_event_code_t code = lv_event_get_code(e);
   lv_async_call(connectToWifiAndGetCurrentTime, NULL);
+  //connectToWifiAndGetCurrentTime();
 }

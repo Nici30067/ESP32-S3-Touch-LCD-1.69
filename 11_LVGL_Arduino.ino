@@ -207,6 +207,6 @@ void loop() {
 }
 
 static void chain(void *user_data) {
-  delay(100);
+
   USBSerial.println(lv_disp_get_inactive_time(NULL));
 }

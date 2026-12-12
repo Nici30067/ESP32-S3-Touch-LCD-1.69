@@ -1,6 +1,8 @@
 this is a advanced esp 32 s3 1.69 inch touch lcd project
 
 TODO:
+                  aktivieren und deaktivieren des displays mit arm turn
+                  cpu needs to work up everything. this resolves in error as display timer since last touch is not updated correctly
                   simplify wifi method with async calls
                   add if(!Serial) to turnOff 
 		check the demo files for faster and better temperatur chart api	
